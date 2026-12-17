@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BY DAHOLIK SETIAWAN</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+  --gold:#d6b56d;
+  --bg:#101114;
+  --panel:#191a20;
+  --muted:#92929c;
+  --white:#f7f3e9;
+  --green:#4caf80;
+  --red:#d66b6b;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%,#343027 0%,transparent 45%),
+    var(--bg);
+  color:var(--white);
+  font-family:'Noto Sans JP',sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:25px 15px;
+}
+
+.app {width:100%;max-width:470px}
+
+header {text-align:center;margin-bottom:30px}
+
+.brand {
+  font-family:'Playfair Display',serif;
+  color:var(--gold);
+  font-size:13px;
+  letter-spacing:5px;
+  text-transform:uppercase;
+}
+
+h1 {
+  font-family:'Playfair Display',serif;
+  font-size:32px;
+  margin-top:12px;
+  font-weight:600;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+  letter-spacing:2px;
+}
+
+.day-selector {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin:0 0 20px;
+}
+
+.day-btn {
+  border:1px solid #514a3c;
+  background:#202127;
+  color:#c9c3b6;
+  border-radius:12px;
+  padding:14px 8px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+.day-btn.active {
+  background:linear-gradient(135deg,#d8bb7b,#a8884c);
+  border-color:#d6b56d;
+  color:#171717;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.stat {
+  background:#1b1c22;
+  border:1px solid #33333a;
+  border-radius:12px;
+  padding:13px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  font-size:22px;
+  margin-bottom:4px;
+}
+
+.stat span {font-size:11px;color:var(--muted)}
+.stat.known strong {color:var(--green)}
+.stat.unknown strong {color:var(--red)}
+
+.progress-info {
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:10px;
+}
+
+.progress-bar {
+  height:4px;
+  background:#303039;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:27px;
+}
+
+.progress-fill {
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#92743d,#f0d18c);
+  transition:width .35s;
+}
+
+.card-container {
+  perspective:1200px;
+  width:100%;
+  height:340px;
+  cursor:pointer;
+}
+
+.card {
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.2,.7,.2,1);
+}
+
+.card.flipped {transform:rotateY(180deg)}
+
+.card-face {
+  position:absolute;
+  inset:0;
+  border-radius:22px;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  border:1px solid rgba(214,181,109,.45);
+  box-shadow:0 20px 55px #0008;
+  transition:border-color .3s,box-shadow .3s;
+}
+
+.card-face::before {
+  content:"";
+  position:absolute;
+  inset:10px;
+  border:1px solid rgba(214,181,109,.17);
+  border-radius:15px;
+  pointer-events:none;
+}
+
+.front {
+  background:radial-gradient(circle at center,#33302a,#191a20 72%);
+}
+
+.back {
+  background:radial-gradient(circle at center,#302b20,#191a20 75%);
+  transform:rotateY(180deg);
+}
+
+.card.is-known .card-face {
+  border:2px solid var(--green);
+  box-shadow:0 0 25px #4caf8033;
+}
+
+.card.is-unknown .card-face {
+  border:2px solid var(--red);
+}
+
+.corner {
+  position:absolute;
+  top:30px;
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:4px;
+}
+
+.kanji {
+  font-size:clamp(65px,17vw,105px);
+  font-weight:500;
+  line-height:1.3;
+  color:var(--white);
+  text-shadow:0 0 30px #d6b56d30;
+  text-align:center;
+  padding:0 12px;
+}
+
+.romaji {
+  color:var(--gold);
+  letter-spacing:5px;
+  font-size:13px;
+  margin-top:10px;
+}
+
+.meaning {
+  font-size:15px;
+  color:#c9c3b6;
+  margin-top:14px;
+  letter-spacing:1px;
+  text-align:center;
+}
+
+.back-reading {
+  font-size:clamp(28px,8vw,38px);
+  color:var(--gold);
+  margin-bottom:22px;
+  font-weight:700;
+}
+
+.back-meaning {
+  font-size:19px;
+  text-align:center;
+  padding:0 25px;
+  line-height:1.7;
+}
+
+.status-label {
+  position:absolute;
+  bottom:48px;
+  font-size:11px;
+  letter-spacing:2px;
+}
+
+.status-label.known {color:var(--green)}
+.status-label.unknown {color:var(--red)}
+
+.hint {
+  position:absolute;
+  bottom:23px;
+  color:#85818a;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.controls {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin-top:25px;
+}
+
+button {
+  border:1px solid #514a3c;
+  background:#202127;
+  color:var(--white);
+  border-radius:12px;
+  padding:13px 14px;
+  font-family:inherit;
+  font-size:12px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+button:hover {
+  border-color:var(--gold);
+  color:var(--gold);
+  transform:translateY(-2px);
+}
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.flip-btn {
+  background:linear-gradient(135deg,#d8bb7b,#a8884c);
+  color:#171717;
+  border:none;
+  font-weight:900;
+  min-width:115px;
+}
+
+.flip-btn:hover {color:#171717;background:#f0d18c}
+
+.mark-controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:14px;
+}
+
+.mark-controls button {
+  padding:14px 8px;
+  font-weight:700;
+}
+
+.known-btn {
+  border-color:#397b5a;
+  color:#75dba4;
+}
+
+.known-btn:hover {
+  background:#193a2a;
+  color:#8af0b5;
+  border-color:var(--green);
+}
+
+.unknown-btn {
+  border-color:#824343;
+  color:#f18b8b;
+}
+
+.unknown-btn:hover {
+  background:#3c2020;
+  color:#ffaaaa;
+  border-color:var(--red);
+}
+
+.secondary-controls {
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+
+.secondary-controls button {
+  flex:1;
+  font-size:11px;
+}
+
+.review-btn {
+  width:100%;
+  margin-top:12px;
+  border-color:var(--gold);
+  color:var(--gold);
+}
+
+.category {
+  text-align:center;
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:2px;
+  margin-top:22px;
+}
+
+.mode {
+  color:#8b8991;
+  text-align:center;
+  font-size:10px;
+  margin-top:8px;
+}
+
+.footer {
+  margin-top:30px;
+  text-align:center;
+  color:#666570;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+
+.stat.unknown {cursor:pointer;transition:border-color .2s,transform .2s}
+.stat.unknown:hover,.stat.unknown:focus {border-color:var(--red);outline:none;transform:translateY(-2px)}
+.unknown-list {
+  background:#1b1c22;
+  border:1px solid #824343;
+  border-radius:14px;
+  padding:14px;
+  margin:-7px 0 20px;
+}
+.unknown-list[hidden] {display:none}
+.unknown-list-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;color:#f18b8b;font-size:12px;letter-spacing:1px}
+.unknown-list-heading button {padding:7px 10px;font-size:10px}
+.unknown-list p {color:var(--muted);font-size:11px;line-height:1.5;margin:10px 0}
+.unknown-list-items {display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow-y:auto}
+.unknown-kanji-btn {
+  min-width:52px;padding:9px 10px!important;
+  border:1px solid #824343!important;color:#f7c0c0!important;
+  font-family:'Noto Sans JP',sans-serif!important;font-size:19px!important;
+  border-radius:9px!important;
+}
+.unknown-kanji-btn:hover {background:#3c2020!important;color:#fff!important}
+.unknown-empty {color:var(--green);font-size:12px;padding:8px 0}
+@media(max-width:380px) {
+  .card-container {height:310px}
+  h1 {font-size:27px}
+  button {padding:12px 10px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">JLPT N3</div>
+  <h1>漢字 Flashcards</h1>
+  <div class="subtitle">BY DAHOLIK SETIAWAN</div>
+</header>
+
+<div class="day-selector">
+  <button class="day-btn active" id="day1Btn" onclick="switchDay(1,event)">HARI KE 1</button>
+  <button class="day-btn" id="day2Btn" onclick="switchDay(2,event)">HARI KE 2</button>
+  <button class="day-btn" id="day3Btn" onclick="switchDay(3,event)">HARI KE 3</button>
+  <button class="day-btn" id="day4Btn" onclick="switchDay(4,event)">HARI KE 4</button>
+</div>
+
+<div class="stats">
+  <div class="stat known">
+    <strong id="knownCount">0</strong>
+    <span>✓ SUDAH HAFAL</span>
+  </div>
+  <div class="stat unknown" role="button" tabindex="0"
+       onclick="toggleUnknownList(event)"
+       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleUnknownList(event)}"
+       title="Klik untuk melihat daftar kanji yang belum hafal">
+    <strong id="unknownCount">30</strong>
+    <span>× BELUM HAFAL · KLIK UNTUK MELIHAT</span>
+  </div>
+</div>
+
+<div class="unknown-list" id="unknownList" hidden>
+  <div class="unknown-list-heading">
+    <strong>DAFTAR KANJI BELUM HAFAL</strong>
+    <button type="button" onclick="toggleUnknownList(event)">TUTUP ✕</button>
+  </div>
+  <p>Ketuk salah satu kanji untuk langsung membuka kartu tersebut.</p>
+  <div class="unknown-list-items" id="unknownListItems"></div>
+</div>
+
+<div class="progress-info">
+  <span>YOUR PROGRESS</span>
+  <span id="counter">01 / 30</span>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress"></div>
+</div>
+
+<div class="card-container" onclick="flipCard()">
+  <div class="card" id="card">
+
+    <div class="card-face front">
+      <div class="corner">FRONT SIDE</div>
+      <div class="kanji" id="kanji">駐</div>
+      <div class="romaji" id="romaji">CHUU</div>
+      <div class="meaning" id="frontMeaning">BERHENTI</div>
+      <div class="status-label" id="frontStatus"></div>
+      <div class="hint">TAP TO REVEAL ANSWER</div>
+    </div>
+
+    <div class="card-face back">
+      <div class="corner">BACK SIDE</div>
+      <div class="back-reading" id="reading">ちゅう</div>
+      <div class="back-meaning" id="backMeaning">Berhenti / parkir</div>
+      <div class="status-label" id="backStatus"></div>
+      <div class="hint">TAP TO RETURN</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="category" id="category">KANJI STUDY · 01</div>
+<div class="mode" id="modeLabel">MODE: SEMUA KARTU</div>
+
+<div class="controls">
+  <button onclick="previousCard(event)">← PREV</button>
+  <button class="flip-btn" onclick="flipCard(event)">FLIP CARD</button>
+  <button onclick="nextCard(event)">NEXT →</button>
+</div>
+
+<div class="mark-controls">
+  <button class="known-btn" onclick="markKnown(event)">
+    ✓ SUDAH HAFAL
+  </button>
+  <button class="unknown-btn" onclick="markUnknown(event)">
+    × BELUM HAFAL
+  </button>
+</div>
+
+<div class="secondary-controls">
+  <button onclick="shuffleCards(event)">⤨ SHUFFLE</button>
+  <button onclick="resetOrder(event)">↻ URUTKAN ULANG</button>
+</div>
+
+<button class="review-btn" onclick="reviewUnknown(event)">
+  ↻ ULANGI YANG BELUM HAFAL
+</button>
+
+<button class="review-btn" onclick="resetProgress(event)"
+style="border-color:#754444;color:#e58b8b">
+  RESET SEMUA PROGRES
+</button>
+
+<div class="footer">
+  LEARN JAPANESE · ONE CARD AT A TIME
+</div>
+
+</div>
+
+<script>
+const originalCards = [
+{id:"c01",kanji:"駐",romaji:"CHUU",front:"BERHENTI",reading:"ちゅう",meaning:"Berhenti / parkir"},
+{id:"c02",kanji:"駐車",reading:"ちゅうしゃ",meaning:"Parkir"},
+{id:"c03",kanji:"駐車場",reading:"ちゅうしゃじょう",meaning:"Tempat parkir"},
+{id:"c04",kanji:"駐輪場",reading:"ちゅうりんじょう",meaning:"Tempat parkir sepeda"},
+
+{id:"c05",kanji:"無",romaji:"MU",front:"TIDAK ADA",reading:"む",meaning:"Tidak ada"},
+{id:"c06",kanji:"無理（な）",reading:"むり（な）",meaning:"Tidak mungkin / mustahil"},
+{id:"c07",kanji:"無休",reading:"むきゅう",meaning:"Tidak libur"},
+{id:"c08",kanji:"無い",reading:"ない",meaning:"Tidak ada"},
+{id:"c09",kanji:"無料",reading:"むりょう",meaning:"Gratis"},
+
+{id:"c10",kanji:"満",romaji:"MAN",front:"PENUH",reading:"まん",meaning:"Penuh"},
+{id:"c11",kanji:"満車",reading:"まんしゃ",meaning:"Penuh mobil / parkir penuh"},
+{id:"c12",kanji:"満員",reading:"まんいん",meaning:"Penuh orang"},
+{id:"c13",kanji:"不満",reading:"ふまん",meaning:"Tidak puas"},
+
+{id:"c14",kanji:"向",romaji:"KOU",front:"MENGHADAP",reading:"こう",meaning:"Menghadap"},
+{id:"c15",kanji:"向こう",reading:"むこう",meaning:"Sebelah sana"},
+{id:"c16",kanji:"向かう",reading:"むかう",meaning:"Menuju / menghadap"},
+{id:"c17",kanji:"向き",reading:"むき",meaning:"Cocok untuk"},
+{id:"c18",kanji:"方向",reading:"ほうこう",meaning:"Arah"},
+
+{id:"c19",kanji:"関",romaji:"KAN",front:"HUBUNGAN",reading:"かん",meaning:"Hubungan"},
+{id:"c20",kanji:"関する",reading:"かんする",meaning:"Mengenai"},
+{id:"c21",kanji:"関心",reading:"かんしん",meaning:"Minat / ketertarikan"},
+
+{id:"c22",kanji:"係",romaji:"KEI",front:"PETUGAS",reading:"かかり",meaning:"Petugas"},
+{id:"c23",kanji:"係",reading:"かかり",meaning:"Petugas"},
+{id:"c24",kanji:"関係",reading:"かんけい",meaning:"Hubungan"},
+
+{id:"c25",kanji:"禁",romaji:"KIN",front:"LARANGAN",reading:"きん",meaning:"Larangan"},
+{id:"c26",kanji:"禁止",reading:"きんし",meaning:"Larangan / dilarang"},
+
+{id:"c27",kanji:"断",romaji:"DAN",front:"MENOLAK",reading:"だん",meaning:"Menolak / memutuskan"},
+{id:"c28",kanji:"断る",reading:"ことわる",meaning:"Menolak"},
+{id:"c29",kanji:"無断",reading:"むだん",meaning:"Tanpa izin"},
+{id:"c30",kanji:"断水",reading:"だんすい",meaning:"Suplai air mati"},
+
+{id:"c31",kanji:"横",romaji:"OU",front:"SAMPING",reading:"よこ",meaning:"Samping"},
+{id:"c32",kanji:"横",reading:"よこ",meaning:"Samping"},
+{id:"c33",kanji:"横断",reading:"おうだん",meaning:"Nyeberang"},
+{id:"c34",kanji:"横断歩道",reading:"おうだんほどう",meaning:"Zebra cross"},
+
+{id:"c35",kanji:"押",romaji:"OU",front:"MENDORONG",reading:"おう",meaning:"Mendorong"},
+{id:"c36",kanji:"押す",reading:"おす",meaning:"Mendorong"},
+{id:"c37",kanji:"押さえる",reading:"おさえる",meaning:"Menekan, menahan"},
+{id:"c38",kanji:"押し入れ",reading:"おしいれ",meaning:"Lemari oshire"},
+
+{id:"c39",kanji:"式",romaji:"SHIKI",front:"UPACARA",reading:"しき",meaning:"Upacara"},
+{id:"c40",kanji:"入学式",reading:"にゅうがくしき",meaning:"Upacara masuk sekolah"},
+{id:"c41",kanji:"数式",reading:"すうしき",meaning:"Rumus"},
+{id:"c42",kanji:"押しボタン式",reading:"おしボタンしき",meaning:"Dengan cara menekan tombol"},
+
+{id:"c43",kanji:"飛",romaji:"HI",front:"TERBANG",reading:"ひ",meaning:"Terbang"},
+{id:"c44",kanji:"飛ぶ",reading:"とぶ",meaning:"Terbang"},
+{id:"c45",kanji:"飛行場",reading:"ひこうじょう",meaning:"Tempat menerbangkan pesawat"},
+
+{id:"c46",kanji:"信",romaji:"SHIN",front:"PERCAYA",reading:"しん",meaning:"Percaya"},
+{id:"c47",kanji:"信じる",reading:"しんじる",meaning:"Percaya"},
+{id:"c48",kanji:"送信",reading:"そうしん",meaning:"Mengirim"},
+{id:"c49",kanji:"自信",reading:"じしん",meaning:"Percaya diri"},
+{id:"c50",kanji:"信用",reading:"しんよう",meaning:"Kepercayaan"},
+
+{id:"c51",kanji:"号",romaji:"GOU",front:"NOMOR",reading:"ごう",meaning:"Nomor"},
+{id:"c52",kanji:"信号",reading:"しんごう",meaning:"Lampu lalu lintas"},
+{id:"c53",kanji:"号車",reading:"ごうしゃ",meaning:"Nomor kereta"},
+
+{id:"c54",kanji:"確",romaji:"KAKU",front:"PASTI",reading:"かく",meaning:"Pasti"},
+{id:"c55",kanji:"確かめる",reading:"たしかめる",meaning:"Memastikan"},
+{id:"c56",kanji:"確か（な）",reading:"たしか（な）",meaning:"Pasti, benar"},
+{id:"c57",kanji:"正確",reading:"せいかく",meaning:"Tepat"},
+
+{id:"c58",kanji:"認",romaji:"NIN",front:"MENGAKUI",reading:"にん",meaning:"Mengakui"},
+{id:"c59",kanji:"認める",reading:"みとめる",meaning:"Mengakui"},
+{id:"c60",kanji:"確認",reading:"かくにん",meaning:"Konfirmasi"},
+
+// HARI KE 3 — kanji dasar dan kosakata
+{id:"c61",kanji:"非",romaji:"HI",front:"TIDAK",reading:"ひ",meaning:"Tidak"},
+{id:"c62",kanji:"非常に",reading:"ひじょうに",meaning:"Sangat"},
+{id:"c63",kanji:"非常",reading:"ひじょう",meaning:"Darurat"},
+{id:"c64",kanji:"非常口",reading:"ひじょうぐち",meaning:"Pintu darurat"},
+{id:"c65",kanji:"常",romaji:"JOU",front:"NORMAL",reading:"じょう",meaning:"Normal"},
+{id:"c66",kanji:"日常",reading:"にちじょう",meaning:"Sehari-hari"},
+{id:"c67",kanji:"正常（な）",reading:"せいじょう（な）",meaning:"Normal, biasa"},
+{id:"c68",kanji:"階",romaji:"KAI",front:"LANTAI",reading:"かい",meaning:"Lantai"},
+{id:"c69",kanji:"段",romaji:"DAN",front:"TANGGA",reading:"だん",meaning:"Tangga"},
+{id:"c70",kanji:"階段",reading:"かいだん",meaning:"Tangga"},
+{id:"c71",kanji:"危",romaji:"KI",front:"BAHAYA",reading:"き",meaning:"Bahaya"},
+{id:"c72",kanji:"危ない",reading:"あぶない",meaning:"Bahaya"},
+{id:"c73",kanji:"険",romaji:"KEN",front:"BAHAYA, TERJAL",reading:"けん",meaning:"Bahaya, terjal"},
+{id:"c74",kanji:"危険（な）",reading:"きけん（な）",meaning:"Bahaya"},
+{id:"c75",kanji:"箱",romaji:"HAKO",front:"KOTAK",reading:"はこ",meaning:"Kotak"},
+{id:"c76",kanji:"ごみ箱",reading:"ごみばこ",meaning:"Tempat sampah"},
+{id:"c77",kanji:"捨",romaji:"SUTE",front:"MEMBUANG",reading:"すて",meaning:"Membuang"},
+{id:"c78",kanji:"捨てる",reading:"すてる",meaning:"Membuang"},
+
+// HARI KE 4 — kanji dan kosakata baru
+{id:"c79",kanji:"線",romaji:"SEN",front:"GARIS",reading:"せん",meaning:"Garis"},
+{id:"c80",kanji:"番線",reading:"ばんせん",meaning:"Nomor peron"},
+{id:"c81",kanji:"面",romaji:"MEN",front:"DATAR",reading:"めん",meaning:"Datar"},
+{id:"c82",kanji:"画面",reading:"がめん",meaning:"Layar"},
+{id:"c83",kanji:"全面",reading:"ぜんめん",meaning:"Secara keseluruhan"},
+{id:"c84",kanji:"方面",reading:"ほうめん",meaning:"Arah, tujuan"},
+{id:"c85",kanji:"普",romaji:"FU",front:"BIASA",reading:"ふ",meaning:"Biasa"},
+{id:"c86",kanji:"普通",reading:"ふつう",meaning:"Biasa"},
+{id:"c87",kanji:"各",romaji:"KAKU",front:"SETIAP",reading:"かく",meaning:"Setiap"},
+{id:"c88",kanji:"各駅",reading:"かくえき",meaning:"Setiap stasiun"},
+{id:"c89",kanji:"各国",reading:"かっこく",meaning:"Setiap negara"},
+{id:"c90",kanji:"各自",reading:"かくじ",meaning:"Masing-masing"},
+{id:"c91",kanji:"快",romaji:"KAI",front:"CEPAT",reading:"かい",meaning:"Cepat"},
+{id:"c92",kanji:"快速",reading:"かいそく",meaning:"Kereta cepat"},
+{id:"c93",kanji:"速",romaji:"SOKU",front:"CEPAT",reading:"そく",meaning:"Cepat"},
+{id:"c94",kanji:"速い",reading:"はやい",meaning:"Cepat"},
+{id:"c95",kanji:"速度",reading:"そくど",meaning:"Kecepatan"},
+{id:"c96",kanji:"高速道路",reading:"こうそくどうろ",meaning:"Jalan tol"},
+{id:"c97",kanji:"次",romaji:"JI",front:"BERIKUTNYA",reading:"つぎ",meaning:"Berikutnya"},
+{id:"c98",kanji:"次",reading:"つぎ",meaning:"Berikutnya"},
+{id:"c99",kanji:"次回",reading:"じかい",meaning:"Lain kali"},
+{id:"c100",kanji:"目次",reading:"もくじ",meaning:"Daftar isi"},
+{id:"c101",kanji:"過",romaji:"KA",front:"LEWAT, LEBIH",reading:"か",meaning:"Lewat, lebih"},
+{id:"c102",kanji:"過ぎる",reading:"すぎる",meaning:"Lewat, lebih"},
+{id:"c103",kanji:"過去",reading:"かこ",meaning:"Masa lalu"},
+{id:"c104",kanji:"通過",reading:"つうか",meaning:"Lewat"},
+{id:"c105",kanji:"鉄",romaji:"TETSU",front:"BESI",reading:"てつ",meaning:"Besi"},
+{id:"c106",kanji:"鉄",reading:"てつ",meaning:"Besi"},
+{id:"c107",kanji:"鉄道",reading:"てつどう",meaning:"Kereta api"},
+{id:"c108",kanji:"地下鉄",reading:"ちかてつ",meaning:"Kereta bawah tanah"}
+];
+
+// Status disimpan berdasarkan ID unik kartu.
+let knownCards = JSON.parse(
+  localStorage.getItem("kanjiKnown") || "[]"
+);
+
+const day1Cards = originalCards.slice(0, 30);
+const day2Cards = originalCards.slice(30, 60);
+const day3Cards = originalCards.slice(60, 78);
+const day4Cards = originalCards.slice(78, 108);
+let activeDay = 1;
+let cards = [...day1Cards];
+let index = 0;
+let reviewMode = false;
+
+function activeDeck() {
+  if (activeDay === 1) return day1Cards;
+  if (activeDay === 2) return day2Cards;
+  if (activeDay === 3) return day3Cards;
+  return day4Cards;
+}
+
+function switchDay(day, event) {
+  if (event) event.stopPropagation();
+  activeDay = day;
+  [1, 2, 3, 4].forEach(number => {
+    document.getElementById("day" + number + "Btn")
+      .classList.toggle("active", number === day);
+  });
+  showAllCards();
+}
+
+const card = document.getElementById("card");
+
+function saveProgress() {
+  localStorage.setItem(
+    "kanjiKnown",
+    JSON.stringify(knownCards)
+  );
+  updateStats();
+}
+
+function updateStats() {
+  const deck = activeDeck();
+  const known = deck.filter(c => knownCards.includes(c.id)).length;
+  const unknown = deck.length - known;
+
+  document.getElementById("knownCount").textContent = known;
+  document.getElementById("unknownCount").textContent = unknown;
+  document.getElementById("knownCount").textContent = known;
+  renderUnknownList();
+}
+
+function toggleUnknownList(event) {
+  if (event) event.stopPropagation();
+  const panel = document.getElementById("unknownList");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) renderUnknownList();
+}
+
+function renderUnknownList() {
+  const container = document.getElementById("unknownListItems");
+  if (!container) return;
+  const unknown = activeDeck().filter(c => !knownCards.includes(c.id));
+  container.innerHTML = "";
+  if (!unknown.length) {
+    container.innerHTML = '<div class="unknown-empty">✓ Semua kanji hari ini sudah hafal!</div>';
+    return;
+  }
+  unknown.forEach(data => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "unknown-kanji-btn";
+    btn.textContent = data.kanji;
+    btn.title = (data.reading || "") + (data.meaning ? " — " + data.meaning : "");
+    btn.addEventListener("click", function(event) {
+      event.stopPropagation();
+      reviewMode = false;
+      cards = [...activeDeck()];
+      index = cards.findIndex(c => c.id === data.id);
+      if (index < 0) index = 0;
+      document.getElementById("unknownList").hidden = true;
+      renderCard();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function renderCard() {
+  if (!cards.length) return;
+
+  const data = cards[index];
+  const isKnown = knownCards.includes(data.id);
+
+  document.getElementById("kanji").textContent = data.kanji;
+  document.getElementById("romaji").textContent = data.romaji || "";
+  document.getElementById("frontMeaning").textContent = data.front || "";
+  document.getElementById("reading").textContent = data.reading;
+  document.getElementById("backMeaning").textContent = data.meaning;
+
+  const statusText = isKnown ? "✓ SUDAH HAFAL" : "× BELUM HAFAL";
+  const statusClass = isKnown ? "known" : "unknown";
+
+  ["frontStatus","backStatus"].forEach(id => {
+    const el = document.getElementById(id);
+    el.textContent = statusText;
+    el.className = "status-label " + statusClass;
+  });
+
+  card.classList.toggle("is-known", isKnown);
+  card.classList.toggle("is-unknown", !isKnown);
+  card.classList.remove("flipped");
+
+  document.getElementById("counter").textContent =
+    String(index + 1).padStart(2,"0") + " / " + cards.length;
+
+  document.getElementById("progress").style.width =
+    ((index + 1) / cards.length * 100) + "%";
+
+  document.getElementById("category").textContent =
+    "HARI KE " + activeDay + " · KANJI " + String(index + 1).padStart(2,"0");
+
+  document.getElementById("modeLabel").textContent =
+    reviewMode ? "HARI KE " + activeDay + " · MENGULANG YANG BELUM HAFAL" :
+    "MODE: HARI KE " + activeDay;
+
+  updateStats();
+}
+
+function flipCard(event) {
+  if (event) event.stopPropagation();
+  card.classList.toggle("flipped");
+}
+
+function nextCard(event) {
+  if (event) event.stopPropagation();
+  index = (index + 1) % cards.length;
+  renderCard();
+}
+
+function previousCard(event) {
+  if (event) event.stopPropagation();
+  index = (index - 1 + cards.length) % cards.length;
+  renderCard();
+}
+
+function markKnown(event) {
+  if (event) event.stopPropagation();
+
+  const id = cards[index].id;
+
+  if (!knownCards.includes(id)) {
+    knownCards.push(id);
+  }
+
+  saveProgress();
+
+  if (reviewMode) {
+    cards = cards.filter(c => !knownCards.includes(c.id));
+
+    if (!cards.length) {
+      alert("Hebat! Semua kartu sudah kamu hafal!");
+      showAllCards();
+      return;
+    }
+
+    index = index % cards.length;
+    renderCard();
+  } else {
+    nextCard();
+  }
+}
+
+function markUnknown(event) {
+  if (event) event.stopPropagation();
+
+  const id = cards[index].id;
+  knownCards = knownCards.filter(x => x !== id);
+  saveProgress();
+
+  if (reviewMode) {
+    index = (index + 1) % cards.length;
+    renderCard();
+  } else {
+    nextCard();
+  }
+}
+
+function shuffleCards(event) {
+  if (event) event.stopPropagation();
+
+  reviewMode = false;
+  cards = [...activeDeck()];
+
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+
+  index = 0;
+  renderCard();
+}
+
+function showAllCards() {
+  cards = [...activeDeck()];
+  index = 0;
+  reviewMode = false;
+  renderCard();
+}
+
+function resetOrder(event) {
+  if (event) event.stopPropagation();
+  showAllCards();
+}
+
+function reviewUnknown(event) {
+  if (event) event.stopPropagation();
+
+  cards = activeDeck().filter(
+    c => !knownCards.includes(c.id)
+  );
+
+  if (!cards.length) {
+    alert("Selamat! Semua Kanji sudah hafal!");
+    showAllCards();
+    return;
+  }
+
+  index = 0;
+  reviewMode = true;
+  renderCard();
+}
+
+function resetProgress(event) {
+  if (event) event.stopPropagation();
+
+  if (!confirm("Yakin ingin menghapus semua tanda hafal?")) {
+    return;
+  }
+
+  knownCards = [];
+  saveProgress();
+  showAllCards();
+  alert("Semua progres hafalan berhasil direset.");
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowRight") nextCard();
+  if (e.key === "ArrowLeft") previousCard();
+
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+
+renderCard();
+</script>
+</body>
+</html>
