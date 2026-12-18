@@ -62,7 +62,7 @@ h1 {
 
 .day-selector {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:8px;
   margin:0 0 20px;
 }
@@ -74,9 +74,9 @@ h1 {
   border-radius:12px;
   padding:14px 8px;
   font-family:inherit;
-  font-size:12px;
+  font-size:11px;
   font-weight:700;
-  letter-spacing:1px;
+  letter-spacing:.4px;
 }
 
 .day-btn.active {
@@ -420,6 +420,7 @@ button:disabled {
   <button class="day-btn" id="day2Btn" onclick="switchDay(2,event)">HARI KE 2</button>
   <button class="day-btn" id="day3Btn" onclick="switchDay(3,event)">HARI KE 3</button>
   <button class="day-btn" id="day4Btn" onclick="switchDay(4,event)">HARI KE 4</button>
+  <button class="day-btn" id="day5Btn" onclick="switchDay(5,event)">HARI KE 5</button>
 </div>
 
 <div class="stats">
@@ -644,6 +645,37 @@ const originalCards = [
 {id:"c106",kanji:"鉄",reading:"てつ",meaning:"Besi"},
 {id:"c107",kanji:"鉄道",reading:"てつどう",meaning:"Kereta api"},
 {id:"c108",kanji:"地下鉄",reading:"ちかてつ",meaning:"Kereta bawah tanah"}
+,
+// HARI KE 5 — kanji dan kosakata baru
+{id:"d5c01",kanji:"指",romaji:"SHI",front:"JARI",reading:"ゆび",meaning:"Jari"},
+{id:"d5c02",kanji:"指輪",reading:"ゆびわ",meaning:"Cincin"},
+{id:"d5c03",kanji:"指定",reading:"してい",meaning:"Spesifik, tertentu"},
+{id:"d5c04",kanji:"指定席",reading:"していせき",meaning:"Kursi yang dipesan"},
+{id:"d5c05",kanji:"定",romaji:"TEI",front:"MENENTUKAN",reading:"てい",meaning:"Menentukan"},
+{id:"d5c06",kanji:"定休日",reading:"ていきゅうび",meaning:"Hari libur tetap"},
+{id:"d5c07",kanji:"安定",reading:"あんてい",meaning:"Stabil"},
+{id:"d5c08",kanji:"不安定",reading:"ふあんてい",meaning:"Tidak stabil"},
+{id:"d5c09",kanji:"席",romaji:"SEKI",front:"KURSI",reading:"せき",meaning:"Kursi"},
+{id:"d5c10",kanji:"出席",reading:"しゅっせき",meaning:"Hadir"},
+{id:"d5c11",kanji:"欠席",reading:"けっせき",meaning:"Tidak hadir"},
+{id:"d5c12",kanji:"由",romaji:"YUU",front:"BEBAS",reading:"ゆう",meaning:"Bebas"},
+{id:"d5c13",kanji:"理由",reading:"りゆう",meaning:"Alasan"},
+{id:"d5c14",kanji:"自由",reading:"じゆう",meaning:"Bebas"},
+{id:"d5c15",kanji:"自由席",reading:"じゆうせき",meaning:"Kursi bebas"},
+{id:"d5c16",kanji:"窓",romaji:"MADO",front:"JENDELA",reading:"まど",meaning:"Jendela"},
+{id:"d5c17",kanji:"窓口",reading:"まどぐち",meaning:"Konter"},
+{id:"d5c18",kanji:"側",romaji:"KAWA",front:"SISI",reading:"かわ",meaning:"Sisi"},
+{id:"d5c19",kanji:"窓側",reading:"まどがわ",meaning:"Sisi jendela"},
+{id:"d5c20",kanji:"右側",reading:"みぎがわ",meaning:"Sisi kanan"},
+{id:"d5c21",kanji:"左側",reading:"ひだりがわ",meaning:"Sisi kiri"},
+{id:"d5c22",kanji:"両側",reading:"りょうがわ",meaning:"Kedua sisi"},
+{id:"d5c23",kanji:"路",romaji:"RO",front:"JALAN",reading:"ろ",meaning:"Jalan"},
+{id:"d5c24",kanji:"道路",reading:"どうろ",meaning:"Jalan"},
+{id:"d5c25",kanji:"線路",reading:"せんろ",meaning:"Rel kereta"},
+{id:"d5c26",kanji:"通路",reading:"つうろ",meaning:"Lorong"},
+{id:"d5c27",kanji:"番",romaji:"BAN",front:"NOMOR",reading:"ばん",meaning:"Nomor"},
+{id:"d5c28",kanji:"番号",reading:"ばんごう",meaning:"Nomor"},
+{id:"d5c29",kanji:"番線",reading:"ばんせん",meaning:"Nomor peron"}
 ];
 
 // Status disimpan berdasarkan ID unik kartu.
@@ -655,6 +687,7 @@ const day1Cards = originalCards.slice(0, 30);
 const day2Cards = originalCards.slice(30, 60);
 const day3Cards = originalCards.slice(60, 78);
 const day4Cards = originalCards.slice(78, 108);
+const day5Cards = originalCards.slice(108, 137);
 let activeDay = 1;
 let cards = [...day1Cards];
 let index = 0;
@@ -664,13 +697,14 @@ function activeDeck() {
   if (activeDay === 1) return day1Cards;
   if (activeDay === 2) return day2Cards;
   if (activeDay === 3) return day3Cards;
-  return day4Cards;
+  if (activeDay === 4) return day4Cards;
+  return day5Cards;
 }
 
 function switchDay(day, event) {
   if (event) event.stopPropagation();
   activeDay = day;
-  [1, 2, 3, 4].forEach(number => {
+  [1, 2, 3, 4, 5].forEach(number => {
     document.getElementById("day" + number + "Btn")
       .classList.toggle("active", number === day);
   });
